@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
             try {
                 $shariaStock = Companies::query()
                           ->where('is_sharia', true)
-                          ->whereRaw('total_debt / total_assets < ?', [0.45])
+                          ->whereRaw('(total_debt * 1.0) / total_assets < CAST(? AS DECIMAL(10, 4))', [0.45])
                           ->get();
                 return $shariaStock;
             }catch(\Throwable $th) {

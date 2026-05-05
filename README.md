@@ -1,58 +1,280 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Saham Syariah API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyek ini adalah aplikasi Laravel untuk mengambil daftar saham syariah berdasarkan rasio utang terhadap aset. Endpoint utama akan mengembalikan data perusahaan yang memiliki status syariah dan nilai `total_debt / total_assets` kurang dari `0.45`.
 
-## About Laravel
+## Teknologi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 atau lebih baru
+- Laravel 13
+- PostgreSQL
+- Composer
+- Node.js dan npm
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Menyimpan data perusahaan pada tabel `companies`
+- Menandai perusahaan sebagai saham syariah melalui kolom `is_sharia`
+- Memfilter saham syariah dengan rasio utang terhadap aset di bawah 45%
+- Menyediakan endpoint JSON untuk pengujian API
 
-## Learning Laravel
+## Struktur Penting
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- `routes/web.php`: definisi route endpoint API
+- `app/Http/Controllers/ShariaStockController.php`: controller endpoint saham syariah
+- `app/Services/ShariaStockService.php`: logic filter data saham syariah
+- `app/Http/Resources/CompanyResource.php`: format response data perusahaan
+- `database/migrations/2026_05_05_120152_create_companies_table.php`: struktur tabel perusahaan
+- `database/seeders/CompanySeeder.php`: contoh data perusahaan untuk pengujian
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Prasyarat
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Pastikan sudah terpasang:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php -v
+composer -V
+node -v
+npm -v
+psql --version
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Versi PHP yang digunakan proyek ini adalah minimal `8.3`.
 
-## Contributing
+## Cara Instalasi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. Clone repository atau masuk ke folder proyek:
 
-## Code of Conduct
+```bash
+cd saham-syariah
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+2. Install dependency PHP:
 
-## Security Vulnerabilities
+```bash
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3. Install dependency JavaScript:
 
-## License
+```bash
+npm install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+4. Salin file environment:
+
+```bash
+cp .env.example .env
+```
+
+Jika menggunakan Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+5. Generate application key:
+
+```bash
+php artisan key:generate
+```
+
+6. Buat database PostgreSQL.
+
+Contoh nama database sesuai `.env.example`:
+
+```sql
+CREATE DATABASE saham_syariah;
+```
+
+7. Sesuaikan konfigurasi database di file `.env`:
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=saham_syariah
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Ubah `DB_USERNAME` dan `DB_PASSWORD` sesuai konfigurasi PostgreSQL lokal.
+
+8. Jalankan migration:
+
+```bash
+php artisan migrate
+```
+
+9. Jalankan seeder data perusahaan:
+
+```bash
+php artisan db:seed --class=CompanySeeder
+```
+
+10. Build asset frontend:
+
+```bash
+npm run build
+```
+
+11. Jalankan server Laravel:
+
+```bash
+php artisan serve
+```
+
+Secara default aplikasi berjalan di:
+
+```text
+http://127.0.0.1:8000
+```
+
+## Cara Menjalankan Mode Development
+
+Proyek ini juga menyediakan script development dari Composer:
+
+```bash
+composer run dev
+```
+
+Script tersebut akan menjalankan server Laravel, queue listener, dan Vite secara bersamaan.
+
+## Endpoint Test
+
+### Get Saham Syariah Berdasarkan Debt Ratio
+
+Mengambil daftar perusahaan yang memenuhi kriteria:
+
+- `is_sharia = true`
+- `total_debt / total_assets < 0.45`
+
+Endpoint:
+
+```http
+GET /api/sharia-stocks
+```
+
+URL lokal:
+
+```text
+http://127.0.0.1:8000/api/sharia-stocks
+```
+
+Contoh menggunakan `curl`:
+
+```bash
+curl http://127.0.0.1:8000/api/sharia-stocks
+```
+
+Contoh menggunakan PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/sharia-stocks" -Method GET
+```
+
+Contoh response sukses:
+
+```json
+{
+  "message": "Sharia stocks data retrieved successfully",
+  "data": [
+    {
+      "id": 1,
+      "ticker": "TLKM",
+      "company_name": "Telkom Indonesia (Persero) Tbk",
+      "total_assets": "275000000000.00",
+      "total_debt": "99000000000.00",
+      "is_sharia": true
+    },
+    {
+      "id": 4,
+      "ticker": "KLBF",
+      "company_name": "Kalbe Farma Tbk",
+      "total_assets": "28000000000.00",
+      "total_debt": "8400000000.00",
+      "is_sharia": true
+    }
+  ]
+}
+```
+
+Contoh response gagal:
+
+```json
+{
+  "message": "Failed retrieving sharia stocks data"
+}
+```
+
+Status code gagal:
+
+```text
+500 Internal Server Error
+```
+
+## Data Seeder
+
+Seeder `CompanySeeder` berisi contoh data saham seperti:
+
+- TLKM
+- UNVR
+- ICBP
+- KLBF
+- ANTM
+- INDF
+- MDKA
+- SIDO
+- PTBA
+- ADRO
+
+Endpoint hanya mengembalikan data dengan status `is_sharia = true` dan rasio utang terhadap aset kurang dari `0.45`.
+
+## Menjalankan Test Laravel
+
+Untuk menjalankan test bawaan Laravel:
+
+```bash
+php artisan test
+```
+
+Atau melalui Composer:
+
+```bash
+composer run test
+```
+
+## Troubleshooting
+
+Jika endpoint mengembalikan data kosong:
+
+- Pastikan sudah menjalankan migration
+- Pastikan sudah menjalankan `php artisan db:seed --class=CompanySeeder`
+- Pastikan tabel `companies` memiliki data
+- Pastikan data memenuhi kondisi `is_sharia = true` dan `total_debt / total_assets < 0.45`
+
+Jika terjadi error koneksi database:
+
+- Periksa kembali nilai `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`
+- Pastikan service PostgreSQL sedang berjalan
+- Pastikan database `saham_syariah` sudah dibuat
+
+Jika perubahan `.env` belum terbaca:
+
+```bash
+php artisan config:clear
+php artisan cache:clear
+```
+
+## Ringkasan Alur Pengujian Cepat
+
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed --class=CompanySeeder
+npm run build
+php artisan serve
+curl http://127.0.0.1:8000/api/sharia-stocks
+```
